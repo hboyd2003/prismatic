@@ -25,7 +25,7 @@ import net.kyori.adventure.key.Namespaced;
 /**
  * A scheduler tied to a {@link org.bukkit.plugin.Plugin}.
  */
-public sealed interface PluginScheduler extends Namespaced, StatefulCloseable permits AbstractPluginScheduler, AsyncPluginScheduler, EntityPluginScheduler, GlobalRegionPluginScheduler, RegionPluginScheduler {
+public sealed interface PluginScheduler extends Namespaced, StatefulCloseable permits AbstractPluginScheduler, AsyncPluginScheduler, EntityPluginScheduler, GlobalRegionPluginScheduler, PluginSchedulerAccessor, RegionPluginScheduler {
     /**
      * Gets the namespace of the plugin tied to this scheduler.
      *

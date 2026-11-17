@@ -33,7 +33,7 @@ import java.util.function.Consumer;
  * A scheduler tied to a {@link Plugin}.
  */
 @SuppressWarnings("AbstractClassWithoutAbstractMethods")
-public abstract sealed class AbstractPluginScheduler extends AbstractStatefulCloseable implements PluginScheduler permits AsyncPluginSchedulerImpl, EntityPluginSchedulerImpl, GlobalRegionPluginSchedulerImpl, RegionPluginSchedulerImpl {
+public abstract sealed class AbstractPluginScheduler extends AbstractStatefulCloseable implements PluginScheduler permits AsyncPluginSchedulerImpl, EntityPluginSchedulerImpl, GlobalRegionPluginSchedulerImpl, PluginSchedulerAccessorImpl, RegionPluginSchedulerImpl {
     protected final Plugin plugin;
     protected final Set<ScheduledTask> tasks;
 
