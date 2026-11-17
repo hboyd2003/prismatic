@@ -20,7 +20,6 @@ package dev.hboyd.prismatic.paper.scheduler;
 
 import dev.hboyd.prismatic.AbstractStatefulCloseable;
 import net.kyori.adventure.key.KeyPattern;
-import net.kyori.adventure.key.Namespaced;
 import org.bukkit.plugin.Plugin;
 
 import java.util.Objects;
@@ -28,7 +27,7 @@ import java.util.Objects;
 /**
  * A scheduler tied to a {@link Plugin}.
  */
-public abstract class AbstractPluginScheduler extends AbstractStatefulCloseable implements Namespaced {
+public abstract sealed class AbstractPluginScheduler extends AbstractStatefulCloseable implements PluginScheduler permits AsyncPluginSchedulerImpl, EntityPluginSchedulerImpl, GlobalRegionPluginSchedulerImpl, RegionPluginSchedulerImpl {
     protected final Plugin plugin;
 
     protected AbstractPluginScheduler(final Plugin plugin) {
@@ -36,23 +35,25 @@ public abstract class AbstractPluginScheduler extends AbstractStatefulCloseable 
         this.plugin = Objects.requireNonNull(plugin, "plugin");
     }
 
-    /**
-     * Get the namespace of the plugin tied to this scheduler.
-     *
-     * @return the namespace
-     */
+    @Override
     @KeyPattern.Namespace
-    public final String namespace() {
+    public String namespace() {
         return this.plugin.namespace();
     }
 
     @Override
     protected void cleanup() {
-        this.cancelTasks();
+        this.cancelTasksUnsafe();
+    }
+
+    @Override
+    public void cancelTasks() {
+        this.checkNotClosed();
+        this.cancelTasksUnsafe();
     }
 
     /**
-     * Cancels all tasks scheduled with this scheduler.
+     * Cancels all tasks scheduled with this scheduler without checking whether this scheduler is already closed or not.
      */
-    abstract void cancelTasks();
+    protected abstract void cancelTasksUnsafe();
 }

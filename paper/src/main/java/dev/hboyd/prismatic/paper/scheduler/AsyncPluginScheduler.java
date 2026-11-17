@@ -19,8 +19,6 @@
 package dev.hboyd.prismatic.paper.scheduler;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import io.papermc.paper.util.Tick;
-import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Range;
 
@@ -32,14 +30,15 @@ import java.util.function.Consumer;
  * A wrapper around {@link io.papermc.paper.threadedregions.scheduler.AsyncScheduler} which maintains ownership of tasks
  * to a {@link org.bukkit.plugin.Plugin}.
  */
-public final class AsyncPluginScheduler extends AbstractPluginScheduler {
+public sealed interface AsyncPluginScheduler extends PluginScheduler permits AsyncPluginSchedulerImpl {
     /**
      * Create an async scheduler for the given plugin.
      *
      * @param plugin the plugin
+     * @return an async scheduler
      */
-    public AsyncPluginScheduler(final Plugin plugin) {
-        super(plugin);
+    static AsyncPluginScheduler create(final Plugin plugin) {
+        return new AsyncPluginSchedulerImpl(plugin);
     }
 
     /**
@@ -48,11 +47,7 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @param task specified task
      * @return The {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runNow(final Consumer<ScheduledTask> task) {
-        this.checkNotClosed();
-
-        return Bukkit.getAsyncScheduler().runNow(this.plugin, task);
-    }
+    ScheduledTask runNow(final Consumer<ScheduledTask> task);
 
     /**
      * Schedule the specified task to be executed asynchronously after the time delay has passed.
@@ -62,13 +57,9 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @param unit  the time unit for the time delay
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runDelayed(final Consumer<ScheduledTask> task,
-                                    @Range(from = 1, to = Long.MAX_VALUE) final long delay,
-                                    final TimeUnit unit) {
-        this.checkNotClosed();
-
-        return Bukkit.getAsyncScheduler().runDelayed(this.plugin, task, delay, unit);
-    }
+    ScheduledTask runDelayed(final Consumer<ScheduledTask> task,
+                             @Range(from = 1, to = Long.MAX_VALUE) final long delay,
+                             final TimeUnit unit);
 
     /**
      * Schedule the specified task to be executed asynchronously after the time delay has passed.
@@ -77,9 +68,7 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @param delay the time to pass before the task should be executed
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runDelayed(final Consumer<ScheduledTask> task, final Duration delay) {
-        return this.runDelayed(task, delay.toNanos(), TimeUnit.NANOSECONDS);
-    }
+    ScheduledTask runDelayed(final Consumer<ScheduledTask> task, final Duration delay);
 
     /**
      * Schedule the specified task to be executed asynchronously, starting after the initial delay and repeating with
@@ -91,14 +80,10 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @param unit         the time unit for the initial delay and period
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long initialDelay,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long period,
-                                        final TimeUnit unit) {
-        this.checkNotClosed();
-
-        return Bukkit.getAsyncScheduler().runAtFixedRate(this.plugin, task, initialDelay, period, unit);
-    }
+    ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
+                                 @Range(from = 1, to = Long.MAX_VALUE) final long initialDelay,
+                                 @Range(from = 1, to = Long.MAX_VALUE) final long period,
+                                 final TimeUnit unit);
 
     /**
      * Schedule the specified task to be executed asynchronously, with the specified period.
@@ -108,11 +93,9 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @param unit   the time unit for the period
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long period,
-                                        final TimeUnit unit) {
-        return this.runAtFixedRate(task, Duration.of(period, unit.toChronoUnit()));
-    }
+    ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
+                                 @Range(from = 1, to = Long.MAX_VALUE) final long period,
+                                 final TimeUnit unit);
 
     /**
      * Schedule the specified task to be executed asynchronously, starting after the initial delay and repeating with
@@ -123,11 +106,9 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @param period       the time between task executions after the first execution of the task
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        final Duration initialDelay,
-                                        final Duration period) {
-        return this.runAtFixedRate(task, initialDelay.toNanos(), period.toNanos(), TimeUnit.NANOSECONDS);
-    }
+    ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
+                                 final Duration initialDelay,
+                                 final Duration period);
 
     /**
      * Schedule the specified task to be executed asynchronously, repeating with the specified period.
@@ -136,13 +117,6 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @param period the time between task executions after the first execution of the task
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        final Duration period) {
-        return this.runAtFixedRate(task, Tick.of(1L), period);
-    }
-
-    @Override
-    void cancelTasks() {
-        Bukkit.getAsyncScheduler().cancelTasks(this.plugin);
-    }
+    ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
+                                 final Duration period);
 }

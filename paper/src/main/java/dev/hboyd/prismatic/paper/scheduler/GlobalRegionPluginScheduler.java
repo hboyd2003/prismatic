@@ -19,8 +19,6 @@
 package dev.hboyd.prismatic.paper.scheduler;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import io.papermc.paper.util.Tick;
-import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Range;
 
@@ -31,14 +29,15 @@ import java.util.function.Consumer;
  * A wrapper around {@link io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler} which maintains ownership
  * of tasks to a {@link org.bukkit.plugin.Plugin}.
  */
-public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
+public sealed interface GlobalRegionPluginScheduler extends PluginScheduler permits GlobalRegionPluginSchedulerImpl {
     /**
      * Create a global region scheduler for the given plugin.
      *
      * @param plugin the owning plugin
+     * @return a global region scheduler
      */
-    public GlobalRegionPluginScheduler(final Plugin plugin) {
-        super(plugin);
+    static GlobalRegionPluginScheduler create(final Plugin plugin) {
+        return new GlobalRegionPluginSchedulerImpl(plugin);
     }
 
     /**
@@ -46,9 +45,7 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      *
      * @param run the task to execute
      */
-    public void run(final Runnable run) {
-        this.run(_ -> run.run());
-    }
+    void run(Runnable run);
 
     /**
      * Schedule a task to be executed on the global region on the next tick.
@@ -56,9 +53,7 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @param task the task to execute
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask run(final Consumer<ScheduledTask> task) {
-        return this.runDelayed(task, 1L);
-    }
+    ScheduledTask run(Consumer<ScheduledTask> task);
 
     /**
      * Schedule a task to be executed on the global region after the specified delay in ticks.
@@ -67,11 +62,7 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @param delayTicks the time to pass before the task should be executed, in ticks
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runDelayed(final Consumer<ScheduledTask> task, @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) {
-        this.checkNotClosed();
-
-        return Bukkit.getGlobalRegionScheduler().runDelayed(this.plugin, task, delayTicks);
-    }
+    ScheduledTask runDelayed(Consumer<ScheduledTask> task, @Range(from = 1, to = Long.MAX_VALUE) long delayTicks);
 
     /**
      * Schedule a task to be executed on the global region after the specified delay in ticks.
@@ -80,9 +71,7 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @param delay the time to pass before the task should be executed
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runDelayed(final Consumer<ScheduledTask> task, final Duration delay) {
-        return this.runDelayed(task, Tick.tick().fromDuration(delay));
-    }
+    ScheduledTask runDelayed(Consumer<ScheduledTask> task, Duration delay);
 
     /**
      * Schedule a task to be executed on the global region after the initial delay and repeating with the specified
@@ -93,13 +82,9 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @param periodTicks       the time between each execution of the task, in ticks
      * @return The {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
-        this.checkNotClosed();
-
-        return Bukkit.getGlobalRegionScheduler().runAtFixedRate(this.plugin, task, initialDelayTicks, periodTicks);
-    }
+    ScheduledTask runAtFixedRate(Consumer<ScheduledTask> task,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long initialDelayTicks,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long periodTicks);
 
     /**
      * Schedule a task to be executed on the global region starting on the next tick and repeating with the specified
@@ -109,10 +94,8 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @param periodTicks the time between each execution, in ticks
      * @return The {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
-        return this.runAtFixedRate(task, 1L, periodTicks);
-    }
+    ScheduledTask runAtFixedRate(Consumer<ScheduledTask> task,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long periodTicks);
 
     /**
      * Schedule a task to be executed on the global region after the initial delay and repeating with the specified
@@ -123,11 +106,9 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @param period       the period between each execution of the task
      * @return The {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        final Duration initialDelay,
-                                        final Duration period) {
-        return this.runAtFixedRate(task, Tick.tick().fromDuration(initialDelay), Tick.tick().fromDuration(period));
-    }
+    ScheduledTask runAtFixedRate(Consumer<ScheduledTask> task,
+                                 Duration initialDelay,
+                                 Duration period);
 
     /**
      * Schedule a task to be executed on the global region starting on the next tick and repeating with the specified
@@ -137,12 +118,5 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @param period the time between each execution
      * @return The {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task, final Duration period) {
-        return this.runAtFixedRate(task, Tick.of(1), period);
-    }
-
-    @Override
-    void cancelTasks() {
-        Bukkit.getGlobalRegionScheduler().cancelTasks(this.plugin);
-    }
+    ScheduledTask runAtFixedRate(Consumer<ScheduledTask> task, Duration period);
 }

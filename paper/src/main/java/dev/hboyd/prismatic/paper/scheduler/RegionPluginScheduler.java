@@ -19,32 +19,27 @@
 package dev.hboyd.prismatic.paper.scheduler;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import io.papermc.paper.util.Tick;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Range;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
  * A wrapper around {@link io.papermc.paper.threadedregions.scheduler.RegionScheduler} which maintains ownership of
  * tasks to a {@link org.bukkit.plugin.Plugin}.
  */
-public final class RegionPluginScheduler extends AbstractPluginScheduler {
-    private final List<ScheduledTask> tasks = new ArrayList<>();
-
+public sealed interface RegionPluginScheduler extends PluginScheduler permits RegionPluginSchedulerImpl {
     /**
      * Create a region scheduler for the given plugin.
      *
      * @param plugin the owning plugin
+     * @return a region scheduler
      */
-    public RegionPluginScheduler(final Plugin plugin) {
-        super(plugin);
+    static RegionPluginScheduler create(final Plugin plugin) {
+        return new RegionPluginSchedulerImpl(plugin);
     }
 
     /**
@@ -53,9 +48,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param location the location at which the region executing should own
      * @param run      the task to execute
      */
-    public void run(final Location location, final Runnable run) {
-        this.run(location, _ -> run.run());
-    }
+    void run(Location location, Runnable run);
 
     /**
      * Schedule a task to be executed on the region which owns the location on the next tick.
@@ -65,9 +58,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param chunkZ the chunk Z coordinate of the region that owns the task
      * @param run    the task to execute
      */
-    public void run(final World world, final int chunkX, final int chunkZ, final Runnable run) {
-        this.run(world, chunkX, chunkZ, _ -> run.run());
-    }
+    void run(World world, int chunkX, int chunkZ, Runnable run);
 
     /**
      * Schedule a task to be executed on the region which owns the location on the next tick.
@@ -76,13 +67,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param task     the task to execute
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask run(final Location location, final Consumer<ScheduledTask> task) {
-        return this.runDelayed(location.getWorld(),
-                location.getBlockX() >> 4,
-                location.getBlockZ() >> 4,
-                task,
-                1L);
-    }
+    ScheduledTask run(Location location, Consumer<ScheduledTask> task);
 
     /**
      * Schedule a task to be executed on the region which owns the location on the next tick.
@@ -93,12 +78,10 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param task   the task to execute
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask run(final World world,
-                             final int chunkX,
-                             final int chunkZ,
-                             final Consumer<ScheduledTask> task) {
-        return this.runDelayed(world, chunkX, chunkZ, task, 1L);
-    }
+    ScheduledTask run(World world,
+                      int chunkX,
+                      int chunkZ,
+                      Consumer<ScheduledTask> task);
 
     /**
      * Schedule a task to be executed on the region which owns the location after the specified delay in ticks.
@@ -110,19 +93,11 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param delayTicks the time to pass before the first execution of the task, in ticks
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runDelayed(final World world,
-                                    final int chunkX,
-                                    final int chunkZ,
-                                    final Consumer<ScheduledTask> task,
-                                    @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) {
-        this.checkNotClosed();
-
-        final ScheduledTask scheduledTask = Bukkit.getRegionScheduler()
-                .runDelayed(this.plugin, world, chunkX, chunkZ, task, delayTicks);
-        this.tasks.add(scheduledTask);
-
-        return scheduledTask;
-    }
+    ScheduledTask runDelayed(World world,
+                             int chunkX,
+                             int chunkZ,
+                             Consumer<ScheduledTask> task,
+                             @Range(from = 1, to = Long.MAX_VALUE) long delayTicks);
 
     /**
      * Schedule a task to be executed on the region which owns the location after the specified delay in ticks.
@@ -132,15 +107,9 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param delayTicks the time to pass before the task should be executed, in ticks
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runDelayed(final Location location,
-                                    final Consumer<ScheduledTask> task,
-                                    @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) {
-        return this.runDelayed(location.getWorld(),
-                location.getBlockX() >> 4,
-                location.getBlockZ() >> 4,
-                task,
-                delayTicks);
-    }
+    ScheduledTask runDelayed(Location location,
+                             Consumer<ScheduledTask> task,
+                             @Range(from = 1, to = Long.MAX_VALUE) long delayTicks);
 
     /**
      * Schedule a task to be executed on the region which owns the location after the specified delay.
@@ -152,13 +121,11 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param delay  the time to pass before the task should be executed
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runDelayed(final World world,
-                                    final int chunkX,
-                                    final int chunkZ,
-                                    final Consumer<ScheduledTask> task,
-                                    final Duration delay) {
-        return this.runDelayed(world, chunkX, chunkZ, task, Tick.tick().fromDuration(delay));
-    }
+    ScheduledTask runDelayed(World world,
+                             int chunkX,
+                             int chunkZ,
+                             Consumer<ScheduledTask> task,
+                             Duration delay);
 
     /**
      * Schedule a task to be executed on the region which owns the location starting after the initial delay and
@@ -172,20 +139,12 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param periodTicks       the time between each execution of the task, in ticks
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final World world,
-                                        final int chunkX,
-                                        final int chunkZ,
-                                        final Consumer<ScheduledTask> task,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
-        this.checkNotClosed();
-
-        final ScheduledTask scheduledTask = Bukkit.getRegionScheduler()
-                .runAtFixedRate(this.plugin, world, chunkX, chunkZ, task, initialDelayTicks, periodTicks);
-        this.tasks.add(scheduledTask);
-
-        return scheduledTask;
-    }
+    ScheduledTask runAtFixedRate(World world,
+                                 int chunkX,
+                                 int chunkZ,
+                                 Consumer<ScheduledTask> task,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long initialDelayTicks,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long periodTicks);
 
     /**
      * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
@@ -198,18 +157,11 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param periodTicks the time between each execution of the task, in ticks
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final World world,
-                                        final int chunkX,
-                                        final int chunkZ,
-                                        final Consumer<ScheduledTask> task,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
-        return this.runAtFixedRate(world,
-                chunkX,
-                chunkZ,
-                task,
-                1L,
-                periodTicks);
-    }
+    ScheduledTask runAtFixedRate(World world,
+                                 int chunkX,
+                                 int chunkZ,
+                                 Consumer<ScheduledTask> task,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long periodTicks);
 
     /**
      * Schedule a task to be executed on the region which owns the location starting after the initial delay and
@@ -223,19 +175,12 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param period       the time between task executions after the first execution of the task
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final World world,
-                                        final int chunkX,
-                                        final int chunkZ,
-                                        final Consumer<ScheduledTask> task,
-                                        final Duration initialDelay,
-                                        final Duration period) {
-        return this.runAtFixedRate(world,
-                chunkX,
-                chunkZ,
-                task,
-                Tick.tick().fromDuration(initialDelay),
-                Tick.tick().fromDuration(period));
-    }
+    ScheduledTask runAtFixedRate(World world,
+                                 int chunkX,
+                                 int chunkZ,
+                                 Consumer<ScheduledTask> task,
+                                 Duration initialDelay,
+                                 Duration period);
 
     /**
      * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
@@ -248,18 +193,11 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param period the time between task executions after the first execution of the task
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final World world,
-                                        final int chunkX,
-                                        final int chunkZ,
-                                        final Consumer<ScheduledTask> task,
-                                        final Duration period) {
-        return this.runAtFixedRate(world,
-                chunkX,
-                chunkZ,
-                task,
-                Tick.of(1),
-                period);
-    }
+    ScheduledTask runAtFixedRate(World world,
+                                 int chunkX,
+                                 int chunkZ,
+                                 Consumer<ScheduledTask> task,
+                                 Duration period);
 
     /**
      * Schedule a task to be executed on the region which owns the location starting after the initial delay and
@@ -271,17 +209,10 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param periodTicks       the time between each execution of the task, in ticks
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Location location,
-                                        final Consumer<ScheduledTask> task,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
-        return this.runAtFixedRate(location.getWorld(),
-                location.getBlockX() >> 4,
-                location.getBlockZ() >> 4,
-                task,
-                initialDelayTicks,
-                periodTicks);
-    }
+    ScheduledTask runAtFixedRate(Location location,
+                                 Consumer<ScheduledTask> task,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long initialDelayTicks,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long periodTicks);
 
     /**
      * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
@@ -292,14 +223,9 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param periodTicks the time between each execution of the task, in ticks
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Location location,
-                                        final Consumer<ScheduledTask> task,
-                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
-        return this.runAtFixedRate(location,
-                task,
-                1L,
-                periodTicks);
-    }
+    ScheduledTask runAtFixedRate(Location location,
+                                 Consumer<ScheduledTask> task,
+                                 @Range(from = 1, to = Long.MAX_VALUE) long periodTicks);
 
     /**
      * Schedule a task to be executed on the region which owns the location starting after the initial delay and
@@ -311,17 +237,10 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param period       the time between task executions after the first execution of the task
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Location location,
-                                        final Consumer<ScheduledTask> task,
-                                        final Duration initialDelay,
-                                        final Duration period) {
-        return this.runAtFixedRate(location.getWorld(),
-                location.getBlockX() >> 4,
-                location.getBlockZ() >> 4,
-                task,
-                Tick.tick().fromDuration(initialDelay),
-                Tick.tick().fromDuration(period));
-    }
+    ScheduledTask runAtFixedRate(Location location,
+                                 Consumer<ScheduledTask> task,
+                                 Duration initialDelay,
+                                 Duration period);
 
     /**
      * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
@@ -332,17 +251,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @param period   the time between task executions after the first execution of the task
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runAtFixedRate(final Location location,
-                                        final Consumer<ScheduledTask> task,
-                                        final Duration period) {
-        return this.runAtFixedRate(location,
-                task,
-                Tick.of(1),
-                period);
-    }
-
-    @Override
-    void cancelTasks() {
-        this.tasks.forEach(ScheduledTask::cancel);
-    }
+    ScheduledTask runAtFixedRate(Location location,
+                                 Consumer<ScheduledTask> task,
+                                 Duration period);
 }

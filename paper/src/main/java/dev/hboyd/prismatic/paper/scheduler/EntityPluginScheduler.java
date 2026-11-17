@@ -19,31 +19,27 @@
 package dev.hboyd.prismatic.paper.scheduler;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import io.papermc.paper.util.Tick;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
  * A wrapper around {@link io.papermc.paper.threadedregions.scheduler.EntityScheduler} which maintains ownership of
  * tasks to a {@link org.bukkit.plugin.Plugin}.
  */
-public final class EntityPluginScheduler extends AbstractPluginScheduler {
-    private final List<ScheduledTask> tasks = new ArrayList<>();
-
+public sealed interface EntityPluginScheduler extends PluginScheduler permits EntityPluginSchedulerImpl {
     /**
      * Creates an entity scheduler for the given plugin.
      *
      * @param plugin the plugin
+     * @return an entity scheduler
      */
-    public EntityPluginScheduler(final Plugin plugin) {
-        super(plugin);
+    static EntityPluginScheduler create(final Plugin plugin) {
+        return new EntityPluginSchedulerImpl(plugin);
     }
 
     /**
@@ -67,14 +63,10 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
      *         be invoked since the scheduler has been retired
      * @throws IllegalStateException if the scheduler is closed
      */
-    public boolean execute(final Entity entity,
-                           final Runnable run,
-                           @Nullable final Runnable retired,
-                           @Range(from = 1, to = Long.MAX_VALUE) final long delay) {
-        this.checkNotClosed();
-
-        return entity.getScheduler().execute(this.plugin, run, retired, delay);
-    }
+    boolean execute(final Entity entity,
+                    final Runnable run,
+                    @Nullable final Runnable retired,
+                    @Range(from = 1, to = Long.MAX_VALUE) final long delay);
 
     /**
      * Schedule a task to be executed on the given entity on the next tick. If the task failed to schedule because the
@@ -95,11 +87,9 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
      *         removed
      * @throws IllegalStateException if the scheduler is closed
      */
-    public @Nullable ScheduledTask run(final Entity entity,
-                                       final Consumer<ScheduledTask> task,
-                                       @Nullable final Runnable retired) {
-        return this.runDelayed(entity, task, retired, 1L);
-    }
+    @Nullable ScheduledTask run(final Entity entity,
+                                final Consumer<ScheduledTask> task,
+                                @Nullable final Runnable retired);
 
     /**
      * Schedule a task to be executed on the given entity with the given delay. If the task failed to schedule because
@@ -121,17 +111,10 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
      *         removed
      * @throws IllegalStateException if the scheduler is closed
      */
-    public @Nullable ScheduledTask runDelayed(final Entity entity,
-                                              final Consumer<ScheduledTask> task,
-                                              @Nullable final Runnable retired,
-                                              @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) throws IllegalStateException {
-        this.checkNotClosed();
-
-        final ScheduledTask scheduledTask = entity.getScheduler().runDelayed(this.plugin, task, retired, delayTicks);
-        if (scheduledTask != null) this.tasks.add(scheduledTask);
-
-        return scheduledTask;
-    }
+    @Nullable ScheduledTask runDelayed(final Entity entity,
+                                       final Consumer<ScheduledTask> task,
+                                       @Nullable final Runnable retired,
+                                       @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) throws IllegalStateException;
 
     /**
      * Schedule a task to be executed on the given entity with the given delay. If the task failed to schedule because
@@ -153,12 +136,10 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
      *         removed
      * @throws IllegalStateException if the scheduler is closed
      */
-    public @Nullable ScheduledTask runDelayed(final Entity entity,
-                                              final Consumer<ScheduledTask> task,
-                                              @Nullable final Runnable retired,
-                                              final Duration delay) {
-        return this.runDelayed(entity, task, retired, Tick.tick().fromDuration(delay));
-    }
+    @Nullable ScheduledTask runDelayed(final Entity entity,
+                                       final Consumer<ScheduledTask> task,
+                                       @Nullable final Runnable retired,
+                                       final Duration delay);
 
     /**
      * Schedule a task to be executed on the given entity starting after the initial delay and repeating with the
@@ -182,19 +163,11 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
      *         removed
      * @throws IllegalStateException if the scheduler is closed
      */
-    public @Nullable ScheduledTask runAtFixedRate(final Entity entity,
-                                                  final Consumer<ScheduledTask> task,
-                                                  @Nullable final Runnable retired,
-                                                  @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
-                                                  @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
-        this.checkNotClosed();
-
-        final ScheduledTask scheduledTask = entity.getScheduler()
-                .runAtFixedRate(this.plugin, task, retired, initialDelayTicks, periodTicks);
-        if (scheduledTask != null) this.tasks.add(scheduledTask);
-
-        return scheduledTask;
-    }
+    @Nullable ScheduledTask runAtFixedRate(final Entity entity,
+                                           final Consumer<ScheduledTask> task,
+                                           @Nullable final Runnable retired,
+                                           @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
+                                           @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks);
 
     /**
      * Schedule a task to be executed on the given entity starting on the next tick and repeating with the specified
@@ -217,12 +190,10 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
      *         removed
      * @throws IllegalStateException if the scheduler is closed
      */
-    public @Nullable ScheduledTask runAtFixedRate(final Entity entity,
-                                                  final Consumer<ScheduledTask> task,
-                                                  @Nullable final Runnable retired,
-                                                  @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
-        return this.runAtFixedRate(entity, task, retired, 1L, periodTicks);
-    }
+    @Nullable ScheduledTask runAtFixedRate(final Entity entity,
+                                           final Consumer<ScheduledTask> task,
+                                           @Nullable final Runnable retired,
+                                           @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks);
 
     /**
      * Schedule a task to be executed on the given entity starting after the initial delay and repeating with the
@@ -246,17 +217,11 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
      *         removed
      * @throws IllegalStateException if the scheduler is closed
      */
-    public @Nullable ScheduledTask runAtFixedRate(final Entity entity,
-                                                  final Consumer<ScheduledTask> task,
-                                                  @Nullable final Runnable retired,
-                                                  final Duration initialDelay,
-                                                  final Duration period) {
-        return this.runAtFixedRate(entity,
-                task,
-                retired,
-                Tick.tick().fromDuration(initialDelay),
-                Tick.tick().fromDuration(period));
-    }
+    @Nullable ScheduledTask runAtFixedRate(final Entity entity,
+                                           final Consumer<ScheduledTask> task,
+                                           @Nullable final Runnable retired,
+                                           final Duration initialDelay,
+                                           final Duration period);
 
     /**
      * Schedule a task to be executed on the given entity starting on the next tick and repeating with the specified
@@ -279,19 +244,8 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
      *         removed
      * @throws IllegalStateException if the scheduler is closed
      */
-    public @Nullable ScheduledTask runAtFixedRate(final Entity entity,
-                                                  final Consumer<ScheduledTask> task,
-                                                  @Nullable final Runnable retired,
-                                                  final Duration period) {
-        return this.runAtFixedRate(entity,
-                task,
-                retired,
-                Tick.of(1),
-                period);
-    }
-
-    @Override
-    void cancelTasks() {
-        this.tasks.forEach(ScheduledTask::cancel);
-    }
+    @Nullable ScheduledTask runAtFixedRate(final Entity entity,
+                                           final Consumer<ScheduledTask> task,
+                                           final @Nullable Runnable retired,
+                                           final Duration period);
 }
