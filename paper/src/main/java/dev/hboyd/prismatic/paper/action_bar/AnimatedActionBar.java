@@ -18,12 +18,12 @@
 
 package dev.hboyd.prismatic.paper.action_bar;
 
-import dev.hboyd.prismatic.paper.scheduler.PluginScheduler;
+import dev.hboyd.prismatic.paper.scheduler.GlobalRegionPluginScheduler;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
-import org.bukkit.scheduler.BukkitTask;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -33,7 +33,7 @@ import java.time.Instant;
  * Displays a {@link Component} in the action bar with an animated text prefix.
  */
 public class AnimatedActionBar implements ActionBar {
-    private final PluginScheduler pluginScheduler;
+    private final GlobalRegionPluginScheduler globalRegionScheduler;
     private final Audience audience;
     private final String[] frames;
     private final int frameDurationTicks;
@@ -41,21 +41,21 @@ public class AnimatedActionBar implements ActionBar {
 
     private Component actionBarComponent;
     private long ticksDisplayedFor;
-    private @Nullable BukkitTask task;
+    private @Nullable ScheduledTask task;
     private int currentFrame;
     private Instant lastComponentChange;
 
     /**
      * Creates an animated action bar that shows a component with a changing prefix.
      *
-     * @param pluginScheduler  the plugin scheduler to schedule the action bar with
-     * @param audience         the audience to display the action bar to
-     * @param initialComponent the component that will be displayed initially
-     * @param frames           the frames to animate with
-     * @param frameDuration    the duration each frame should be displayed for
-     * @param timeout          how long to wait since the last component change to stop the action bar
+     * @param globalRegionScheduler the plugin scheduler to schedule the action bar with
+     * @param audience              the audience to display the action bar to
+     * @param initialComponent      the component that will be displayed initially
+     * @param frames                the frames to animate with
+     * @param frameDuration         the duration each frame should be displayed for
+     * @param timeout               how long to wait since the last component change to stop the action bar
      */
-    public AnimatedActionBar(final PluginScheduler pluginScheduler,
+    public AnimatedActionBar(final GlobalRegionPluginScheduler globalRegionScheduler,
                              final Audience audience,
                              final ComponentLike initialComponent,
                              final String[] frames,
@@ -64,7 +64,7 @@ public class AnimatedActionBar implements ActionBar {
         if (!frameDuration.isPositive())
             throw new IllegalArgumentException("Frame duration cannot be negative or zero");
 
-        this.pluginScheduler = pluginScheduler;
+        this.globalRegionScheduler = globalRegionScheduler;
         this.audience = audience;
         this.frames = frames;
         this.frameDurationTicks = Tick.tick().fromDuration(frameDuration);
@@ -91,7 +91,7 @@ public class AnimatedActionBar implements ActionBar {
     public void start() throws IllegalStateException {
         if (this.task != null) throw new IllegalStateException("Throbber action bar has already started");
 
-        this.task = this.pluginScheduler.runTaskTimer(this::tick, 0L, 0L);
+        this.task = this.globalRegionScheduler.runAtFixedRate(_ -> this.tick(), 1L);
     }
 
     @Override

@@ -18,7 +18,7 @@
 
 package dev.hboyd.prismatic.paper.action_bar;
 
-import dev.hboyd.prismatic.paper.scheduler.PluginScheduler;
+import dev.hboyd.prismatic.paper.scheduler.GlobalRegionPluginScheduler;
 import dev.hboyd.prismatic.text.ComponentUtil;
 import io.papermc.paper.util.Tick;
 import net.kyori.adventure.audience.Audience;
@@ -40,16 +40,16 @@ public class HueShiftingActionBar extends TimedActionBar {
     /**
      * Creates a hue-shifting action bar.
      *
-     * @param pluginScheduler the plugin scheduler used for timing
+     * @param globalRegionScheduler the plugin scheduler used for timing
      * @param audience        the audience to show the action bar to
      * @param component       the component to display
      * @param displayTime     how long to display the component for
      */
-    public HueShiftingActionBar(final PluginScheduler pluginScheduler,
+    public HueShiftingActionBar(final GlobalRegionPluginScheduler globalRegionScheduler,
                                 final Audience audience,
                                 final ComponentLike component,
                                 final Duration displayTime) {
-        super(pluginScheduler, audience, ComponentUtil.stripColor(component.asComponent()), displayTime);
+        super(globalRegionScheduler, audience, ComponentUtil.stripColor(component.asComponent()), displayTime);
 
         this.displayTimeTicks = Tick.tick().fromDuration(displayTime);
     }

@@ -18,12 +18,12 @@
 
 package dev.hboyd.prismatic.paper.action_bar;
 
-import dev.hboyd.prismatic.paper.scheduler.PluginScheduler;
+import dev.hboyd.prismatic.paper.scheduler.GlobalRegionPluginScheduler;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
-import org.bukkit.scheduler.BukkitTask;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -32,29 +32,29 @@ import java.time.Duration;
  * Displays a component in the action bar for a fixed duration.
  */
 public class TimedActionBar implements ActionBar {
-    protected final PluginScheduler pluginScheduler;
+    protected final GlobalRegionPluginScheduler globalRegionScheduler;
     protected final Audience audience;
     protected final Component actionBarComponent;
 
     protected long displayTimeTicksLeft;
-    protected @Nullable BukkitTask task;
+    protected @Nullable ScheduledTask task;
 
     /**
      * Creates a timed action bar.
      *
-     * @param pluginScheduler the plugin scheduler used for timing
-     * @param audience        the audience to show the action bar to
-     * @param component       the component to display
-     * @param displayTime     how long to display the component for
+     * @param globalRegionScheduler the plugin scheduler used for timing
+     * @param audience              the audience to show the action bar to
+     * @param component             the component to display
+     * @param displayTime           how long to display the component for
      */
-    public TimedActionBar(final PluginScheduler pluginScheduler,
+    public TimedActionBar(final GlobalRegionPluginScheduler globalRegionScheduler,
                           final Audience audience,
                           final ComponentLike component,
                           final Duration displayTime) {
         if (displayTime.compareTo(Tick.of(20)) < 0)
             throw new IllegalArgumentException("Display time cannot be less than 20 ticks (1 second)");
 
-        this.pluginScheduler = pluginScheduler;
+        this.globalRegionScheduler = globalRegionScheduler;
         this.audience = audience;
         this.actionBarComponent = component.asComponent();
         this.displayTimeTicksLeft = Tick.tick().fromDuration(displayTime) - 20; // Action bar fades out for 20 ticks
@@ -71,7 +71,7 @@ public class TimedActionBar implements ActionBar {
     public void start() {
         if (this.task != null) throw new IllegalStateException("Timed action bar has already started");
 
-        this.task = this.pluginScheduler.runTaskTimer(this::tick, 0L, 0L);
+        this.task = this.globalRegionScheduler.runAtFixedRate(_ -> this.tick(), 1L);
     }
 
     /**
