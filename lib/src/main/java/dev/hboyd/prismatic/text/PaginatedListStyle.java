@@ -53,7 +53,6 @@ public sealed interface PaginatedListStyle permits PaginatedListStyleImpl {
         return PaginatedListStyleImpl.DEFAULT.toBuilder();
     }
 
-
     /**
      * Get the width provider.
      *
