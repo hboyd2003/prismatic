@@ -77,8 +77,6 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
     public ScheduledTask run(final Location location, final Consumer<ScheduledTask> task) {
-        this.checkNotClosed();
-
         return this.runDelayed(location.getWorld(),
                 location.getBlockX() >> 4,
                 location.getBlockZ() >> 4,
