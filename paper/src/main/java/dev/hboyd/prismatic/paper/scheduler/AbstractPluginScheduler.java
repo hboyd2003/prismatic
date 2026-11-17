@@ -18,23 +18,22 @@
 
 package dev.hboyd.prismatic.paper.scheduler;
 
+import dev.hboyd.prismatic.AbstractStatefulCloseable;
 import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.key.Namespaced;
 import org.bukkit.plugin.Plugin;
 
-import java.io.Closeable;
 import java.util.Objects;
 
 /**
  * A scheduler tied to a specific plugin.
  */
-public abstract class AbstractPluginScheduler implements Closeable, Namespaced {
+public abstract class AbstractPluginScheduler extends AbstractStatefulCloseable implements Namespaced {
     protected final Plugin plugin;
-    private boolean closed;
 
     protected AbstractPluginScheduler(final Plugin plugin) {
-        this.plugin = Objects.requireNonNull(plugin);
-        this.closed = false;
+        super("scheduler");
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
     }
 
     /**
@@ -47,27 +46,9 @@ public abstract class AbstractPluginScheduler implements Closeable, Namespaced {
         return this.plugin.namespace();
     }
 
-    /**
-     * Closes the scheduler, preventing anything from being scheduled and canceling any current tasks. Does nothing if
-     * the scheduler is already closed.
-     */
     @Override
-    public final void close() {
-        this.closed = true;
+    protected void cleanup() {
         this.cancelTasks();
-    }
-
-    /**
-     * Get whether the scheduler has been closed or not.
-     *
-     * @return true if the scheduler is closed
-     */
-    public final boolean closed() {
-        return this.closed;
-    }
-
-    protected final void checkClosed() {
-        if (this.closed) throw new IllegalStateException("Scheduler is closed");
     }
 
     /**
