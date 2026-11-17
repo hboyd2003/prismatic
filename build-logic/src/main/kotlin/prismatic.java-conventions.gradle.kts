@@ -35,6 +35,7 @@ dependencies {
     compileOnly(libs.gson)
     compileOnly(libs.configurateHocon)
 
+    api(libs.caffeine)
     api(libs.brigadier)
     api(libs.configurateCore)
     api(libs.configurateNBT)

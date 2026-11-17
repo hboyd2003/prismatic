@@ -18,21 +18,33 @@
 
 package dev.hboyd.prismatic.paper.scheduler;
 
+import com.github.benmanes.caffeine.cache.Caffeine;
 import dev.hboyd.prismatic.AbstractStatefulCloseable;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.key.KeyPattern;
 import org.bukkit.plugin.Plugin;
 
+import java.util.Collections;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * A scheduler tied to a {@link Plugin}.
  */
+@SuppressWarnings("AbstractClassWithoutAbstractMethods")
 public abstract sealed class AbstractPluginScheduler extends AbstractStatefulCloseable implements PluginScheduler permits AsyncPluginSchedulerImpl, EntityPluginSchedulerImpl, GlobalRegionPluginSchedulerImpl, RegionPluginSchedulerImpl {
     protected final Plugin plugin;
+    protected final Set<ScheduledTask> tasks;
 
     protected AbstractPluginScheduler(final Plugin plugin) {
         super("scheduler");
         this.plugin = Objects.requireNonNull(plugin, "plugin");
+
+        this.tasks = Collections.newSetFromMap(Caffeine.newBuilder()
+                .weakKeys()
+                .<ScheduledTask, Boolean>build()
+                .asMap());
     }
 
     @Override
@@ -55,5 +67,40 @@ public abstract sealed class AbstractPluginScheduler extends AbstractStatefulClo
     /**
      * Cancels all tasks scheduled with this scheduler without checking whether this scheduler is already closed or not.
      */
-    protected abstract void cancelTasksUnsafe();
+    protected void cancelTasksUnsafe() {
+        final var iterator = this.tasks.iterator();
+        while (iterator.hasNext()) {
+            final ScheduledTask task = iterator.next();
+            iterator.remove();
+            task.cancel();
+        }
+    }
+
+    /**
+     * Wraps a task so that it cancels itself instead of running once this scheduler is closed or closing.
+     *
+     * @param task the task
+     * @return the guarded task
+     */
+    protected final Consumer<ScheduledTask> guard(final Consumer<ScheduledTask> task) {
+        return scheduledTask -> {
+            if (this.closed()) {
+                scheduledTask.cancel();
+                return;
+            }
+            task.accept(scheduledTask);
+        };
+    }
+
+    /**
+     * Wraps a runnable so that it does nothing once this scheduler is closed or closing.
+     *
+     * @param runnable the runnable
+     * @return the guarded runnable
+     */
+    protected final Runnable guard(final Runnable runnable) {
+        return () -> {
+            if (!this.closed()) runnable.run();
+        };
+    }
 }

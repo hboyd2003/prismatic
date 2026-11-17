@@ -26,16 +26,12 @@ import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
  * The implementation of {@link EntityPluginScheduler}.
  */
 final class EntityPluginSchedulerImpl extends AbstractPluginScheduler implements EntityPluginScheduler {
-    private final List<ScheduledTask> tasks = new ArrayList<>();
-
     EntityPluginSchedulerImpl(final Plugin plugin) {
         super(plugin);
     }
@@ -47,7 +43,7 @@ final class EntityPluginSchedulerImpl extends AbstractPluginScheduler implements
                            @Range(from = 1, to = Long.MAX_VALUE) final long delay) {
         this.checkNotClosed();
 
-        return entity.getScheduler().execute(this.plugin, run, retired, delay);
+        return entity.getScheduler().execute(this.plugin, this.guard(run), this.guardRetired(retired), delay);
     }
 
     @Override
@@ -64,7 +60,8 @@ final class EntityPluginSchedulerImpl extends AbstractPluginScheduler implements
                                               @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) throws IllegalStateException {
         this.checkNotClosed();
 
-        final ScheduledTask scheduledTask = entity.getScheduler().runDelayed(this.plugin, task, retired, delayTicks);
+        final ScheduledTask scheduledTask = entity.getScheduler()
+                .runDelayed(this.plugin, this.guard(task), this.guardRetired(retired), delayTicks);
         if (scheduledTask != null) this.tasks.add(scheduledTask);
 
         return scheduledTask;
@@ -87,7 +84,7 @@ final class EntityPluginSchedulerImpl extends AbstractPluginScheduler implements
         this.checkNotClosed();
 
         final ScheduledTask scheduledTask = entity.getScheduler()
-                .runAtFixedRate(this.plugin, task, retired, initialDelayTicks, periodTicks);
+                .runAtFixedRate(this.plugin, this.guard(task), this.guardRetired(retired), initialDelayTicks, periodTicks);
         if (scheduledTask != null) this.tasks.add(scheduledTask);
 
         return scheduledTask;
@@ -126,8 +123,9 @@ final class EntityPluginSchedulerImpl extends AbstractPluginScheduler implements
                 period);
     }
 
-    @Override
-    protected void cancelTasksUnsafe() {
-        this.tasks.forEach(ScheduledTask::cancel);
+    private @Nullable Runnable guardRetired(@Nullable final Runnable retired) {
+        if (retired == null) return null;
+
+        return this.guard(retired);
     }
 }

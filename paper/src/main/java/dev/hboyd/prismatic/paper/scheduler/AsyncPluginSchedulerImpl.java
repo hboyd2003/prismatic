@@ -41,7 +41,9 @@ final class AsyncPluginSchedulerImpl extends AbstractPluginScheduler implements 
     public ScheduledTask runNow(final Consumer<ScheduledTask> task) {
         this.checkNotClosed();
 
-        return Bukkit.getAsyncScheduler().runNow(this.plugin, task);
+        final ScheduledTask scheduledTask = Bukkit.getAsyncScheduler().runNow(this.plugin, this.guard(task));
+        this.tasks.add(scheduledTask);
+        return scheduledTask;
     }
 
     @Override
@@ -50,7 +52,10 @@ final class AsyncPluginSchedulerImpl extends AbstractPluginScheduler implements 
                                     final TimeUnit unit) {
         this.checkNotClosed();
 
-        return Bukkit.getAsyncScheduler().runDelayed(this.plugin, task, delay, unit);
+        final ScheduledTask scheduledTask = Bukkit.getAsyncScheduler()
+                .runDelayed(this.plugin, this.guard(task), delay, unit);
+        this.tasks.add(scheduledTask);
+        return scheduledTask;
     }
 
     @Override
@@ -65,7 +70,10 @@ final class AsyncPluginSchedulerImpl extends AbstractPluginScheduler implements 
                                         final TimeUnit unit) {
         this.checkNotClosed();
 
-        return Bukkit.getAsyncScheduler().runAtFixedRate(this.plugin, task, initialDelay, period, unit);
+        final ScheduledTask scheduledTask = Bukkit.getAsyncScheduler()
+                .runAtFixedRate(this.plugin, this.guard(task), initialDelay, period, unit);
+        this.tasks.add(scheduledTask);
+        return scheduledTask;
     }
 
     @Override
@@ -86,10 +94,5 @@ final class AsyncPluginSchedulerImpl extends AbstractPluginScheduler implements 
     public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
                                         final Duration period) {
         return this.runAtFixedRate(task, Tick.of(1L), period);
-    }
-
-    @Override
-    protected void cancelTasksUnsafe() {
-        Bukkit.getAsyncScheduler().cancelTasks(this.plugin);
     }
 }

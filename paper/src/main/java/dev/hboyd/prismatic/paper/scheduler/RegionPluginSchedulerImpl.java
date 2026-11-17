@@ -27,15 +27,12 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Range;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
  * The implementation of {@link RegionPluginScheduler}.
  */
 final class RegionPluginSchedulerImpl extends AbstractPluginScheduler implements RegionPluginScheduler {
-    private final List<ScheduledTask> tasks = new ArrayList<>();
 
     RegionPluginSchedulerImpl(final Plugin plugin) {
         super(plugin);
@@ -77,7 +74,7 @@ final class RegionPluginSchedulerImpl extends AbstractPluginScheduler implements
         this.checkNotClosed();
 
         final ScheduledTask scheduledTask = Bukkit.getRegionScheduler()
-                .runDelayed(this.plugin, world, chunkX, chunkZ, task, delayTicks);
+                .runDelayed(this.plugin, world, chunkX, chunkZ, this.guard(task), delayTicks);
         this.tasks.add(scheduledTask);
 
         return scheduledTask;
@@ -113,7 +110,7 @@ final class RegionPluginSchedulerImpl extends AbstractPluginScheduler implements
         this.checkNotClosed();
 
         final ScheduledTask scheduledTask = Bukkit.getRegionScheduler()
-                .runAtFixedRate(this.plugin, world, chunkX, chunkZ, task, initialDelayTicks, periodTicks);
+                .runAtFixedRate(this.plugin, world, chunkX, chunkZ, this.guard(task), initialDelayTicks, periodTicks);
         this.tasks.add(scheduledTask);
 
         return scheduledTask;
@@ -206,10 +203,5 @@ final class RegionPluginSchedulerImpl extends AbstractPluginScheduler implements
                 task,
                 Tick.of(1),
                 period);
-    }
-
-    @Override
-    protected void cancelTasksUnsafe() {
-        this.tasks.forEach(ScheduledTask::cancel);
     }
 }

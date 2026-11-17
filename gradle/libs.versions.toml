@@ -14,6 +14,7 @@ configurateNBT = "2.0.0"
 gson = "2.15.0"
 guava = "33.8.0-jre"
 chasm = "1.1.0"
+caffeine = "3.3.1"
 
 jetbrainsAnnotations = "26.1.0"
 jspecify = "1.0.1"
@@ -34,6 +35,7 @@ configurateNBT = { group = "dev.hboyd", name = "configurate-nbt", version.ref = 
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 chasm = { group = "dev.hboyd", name = "chasm-lib", version.ref = "chasm" }
+caffeine = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "caffeine" }
 
 jetbrainsAnnotations = { group = "org.jetbrains", name = "annotations", version.ref = "jetbrainsAnnotations" }
 checkerFramework = { group = "org.checkerframework", name = "checker-qual", version.ref = "checkerFramework" }

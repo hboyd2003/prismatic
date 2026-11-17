@@ -50,7 +50,10 @@ final class GlobalRegionPluginSchedulerImpl extends AbstractPluginScheduler impl
     public ScheduledTask runDelayed(final Consumer<ScheduledTask> task, @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) {
         this.checkNotClosed();
 
-        return Bukkit.getGlobalRegionScheduler().runDelayed(this.plugin, task, delayTicks);
+        final ScheduledTask scheduledTask = Bukkit.getGlobalRegionScheduler()
+                .runDelayed(this.plugin, this.guard(task), delayTicks);
+        this.tasks.add(scheduledTask);
+        return scheduledTask;
     }
 
     @Override
@@ -64,7 +67,10 @@ final class GlobalRegionPluginSchedulerImpl extends AbstractPluginScheduler impl
                                         @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         this.checkNotClosed();
 
-        return Bukkit.getGlobalRegionScheduler().runAtFixedRate(this.plugin, task, initialDelayTicks, periodTicks);
+        final ScheduledTask scheduledTask = Bukkit.getGlobalRegionScheduler()
+                .runAtFixedRate(this.plugin, this.guard(task), initialDelayTicks, periodTicks);
+        this.tasks.add(scheduledTask);
+        return scheduledTask;
     }
 
     @Override
@@ -83,10 +89,5 @@ final class GlobalRegionPluginSchedulerImpl extends AbstractPluginScheduler impl
     @Override
     public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task, final Duration period) {
         return this.runAtFixedRate(task, Tick.of(1), period);
-    }
-
-    @Override
-    protected void cancelTasksUnsafe() {
-        Bukkit.getGlobalRegionScheduler().cancelTasks(this.plugin);
     }
 }

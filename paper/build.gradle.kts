@@ -9,6 +9,7 @@ dependencies {
 
     testRuntimeOnly(libs.paperAPI)
     testRuntimeOnly(projects.prismaticLib)
+    testRuntimeOnly(libs.caffeine)
 }
 
 extraJavaModuleInfo {
