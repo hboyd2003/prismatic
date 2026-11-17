@@ -18,7 +18,6 @@
 
 package dev.hboyd.prismatic.paper.scheduler;
 
-import io.papermc.paper.threadedregions.scheduler.EntityScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import org.bukkit.entity.Entity;
@@ -32,15 +31,16 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A wrapper for an {@link EntityScheduler} that holds and provides the {@link Plugin} instance for it.
+ * A wrapper around {@link io.papermc.paper.threadedregions.scheduler.EntityScheduler} which maintains ownership of
+ * tasks to a {@link org.bukkit.plugin.Plugin}.
  */
 public final class EntityPluginScheduler extends AbstractPluginScheduler {
     private final List<ScheduledTask> tasks = new ArrayList<>();
 
     /**
-     * Create am entity plugin scheduler for the given plugin.
+     * Creates an entity scheduler for the given plugin.
      *
-     * @param plugin a plugin
+     * @param plugin the plugin
      */
     public EntityPluginScheduler(final Plugin plugin) {
         super(plugin);

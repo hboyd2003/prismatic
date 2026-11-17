@@ -18,7 +18,6 @@
 
 package dev.hboyd.prismatic.paper.scheduler;
 
-import io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import org.bukkit.Bukkit;
@@ -29,20 +28,21 @@ import java.time.Duration;
 import java.util.function.Consumer;
 
 /**
- * A wrapper for an {@link GlobalRegionScheduler} that holds and provides the {@link Plugin} instance for it.
+ * A wrapper around {@link io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler} which maintains ownership
+ * of tasks to a {@link org.bukkit.plugin.Plugin}.
  */
 public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
     /**
-     * Create a global region plugin scheduler for the given plugin.
+     * Create a global region scheduler for the given plugin.
      *
-     * @param plugin a plugin
+     * @param plugin the owning plugin
      */
     public GlobalRegionPluginScheduler(final Plugin plugin) {
         super(plugin);
     }
 
     /**
-     * Schedule a task to be executed on the global region.
+     * Schedule a task to be executed on the global region on the next tick.
      *
      * @param run the task to execute
      */

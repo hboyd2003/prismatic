@@ -17,7 +17,7 @@
  */
 
 /**
- * Utilities for scheduling.
+ * Plugin schedulers.
  */
 @NullMarked
 package dev.hboyd.prismatic.paper.scheduler;

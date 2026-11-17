@@ -18,7 +18,6 @@
 
 package dev.hboyd.prismatic.paper.scheduler;
 
-import io.papermc.paper.threadedregions.scheduler.RegionScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import org.bukkit.Bukkit;
@@ -33,15 +32,16 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A wrapper for an {@link RegionScheduler} that holds and provides the {@link Plugin} instance for it.
+ * A wrapper around {@link io.papermc.paper.threadedregions.scheduler.RegionScheduler} which maintains ownership of
+ * tasks to a {@link org.bukkit.plugin.Plugin}.
  */
 public final class RegionPluginScheduler extends AbstractPluginScheduler {
     private final List<ScheduledTask> tasks = new ArrayList<>();
 
     /**
-     * Create a region plugin scheduler for the given plugin.
+     * Create a region scheduler for the given plugin.
      *
-     * @param plugin a plugin
+     * @param plugin the owning plugin
      */
     public RegionPluginScheduler(final Plugin plugin) {
         super(plugin);
@@ -58,7 +58,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
     }
 
     /**
-     * Schedule a task to be executed on the region which owns the chunk on the next tick.
+     * Schedule a task to be executed on the region which owns the location on the next tick.
      *
      * @param world  the world of the region that owns the task
      * @param chunkX the chunk X coordinate of the region that owns the task
@@ -87,7 +87,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
     }
 
     /**
-     * Schedule a task to be executed on the region which owns the chunk on the next tick.
+     * Schedule a task to be executed on the region which owns the location on the next tick.
      *
      * @param world  the world of the region that owns the task
      * @param chunkX the chunk X coordinate of the region that owns the task
@@ -103,7 +103,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
     }
 
     /**
-     * Schedule a task to be executed on the region which owns the chunk after the specified delay in ticks.
+     * Schedule a task to be executed on the region which owns the location after the specified delay in ticks.
      *
      * @param world      the world of the region that owns the task
      * @param chunkX     the chunk X coordinate of the region that owns the task
@@ -145,7 +145,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
     }
 
     /**
-     * Schedule a task to be executed on the region which owns the chunk after the specified delay.
+     * Schedule a task to be executed on the region which owns the location after the specified delay.
      *
      * @param world  the world of the region that owns the task
      * @param chunkX the chunk X coordinate of the region that owns the task
@@ -190,8 +190,8 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
     }
 
     /**
-     * Schedule a task to be executed on the region which owns the chunk starting on the next tick and repeating with
-     * the specified period.
+     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
+     * with the specified period.
      *
      * @param world       the world of the region that owns the task
      * @param chunkX      the chunk X coordinate of the region that owns the task
@@ -240,8 +240,8 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
     }
 
     /**
-     * Schedule a task to be executed on the region which owns the chunk starting on the next tick and repeating with
-     * the specified period.
+     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
+     * with the specified period.
      *
      * @param world  the world of the region that owns the task
      * @param chunkX the chunk X coordinate of the region that owns the task
@@ -286,8 +286,8 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
     }
 
     /**
-     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating with
-     * the specified period.
+     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
+     * with the specified period.
      *
      * @param location    the location at which the region executing should own
      * @param task        the task to execute
@@ -326,8 +326,8 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
     }
 
     /**
-     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating with
-     * the specified period.
+     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
+     * with the specified period.
      *
      * @param location the location at which the region executing should own
      * @param task     the task to execute

@@ -18,7 +18,6 @@
 
 package dev.hboyd.prismatic.paper.scheduler;
 
-import io.papermc.paper.threadedregions.scheduler.AsyncScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import org.bukkit.Bukkit;
@@ -30,13 +29,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
- * A wrapper for an {@link AsyncScheduler} that provides the {@link Plugin} instance for it.
+ * A wrapper around {@link io.papermc.paper.threadedregions.scheduler.AsyncScheduler} which maintains ownership of tasks
+ * to a {@link org.bukkit.plugin.Plugin}.
  */
 public final class AsyncPluginScheduler extends AbstractPluginScheduler {
     /**
-     * Construct an async plugin scheduler for the given plugin.
+     * Create an async scheduler for the given plugin.
      *
-     * @param plugin a plugin
+     * @param plugin the plugin
      */
     public AsyncPluginScheduler(final Plugin plugin) {
         super(plugin);
@@ -102,9 +102,6 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
 
     /**
      * Schedule the specified task to be executed asynchronously, with the specified period.
-     *
-     * <p>Due to limitations with the Bukkit AsyncScheduler, the task will be delayed by the minimum positive value of
-     * the unit</p>
      *
      * @param task   specified task
      * @param period the time between task executions after the first execution of the task

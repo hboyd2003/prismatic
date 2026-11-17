@@ -26,7 +26,7 @@ import org.bukkit.plugin.Plugin;
 import java.util.Objects;
 
 /**
- * A scheduler tied to a specific plugin.
+ * A scheduler tied to a {@link Plugin}.
  */
 public abstract class AbstractPluginScheduler extends AbstractStatefulCloseable implements Namespaced {
     protected final Plugin plugin;
