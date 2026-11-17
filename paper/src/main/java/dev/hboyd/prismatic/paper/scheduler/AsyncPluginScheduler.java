@@ -138,7 +138,7 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      */
     public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
                                         final Duration period) {
-        return this.runAtFixedRate(task, Tick.of(1L).toNanos(), period.toNanos(), TimeUnit.NANOSECONDS);
+        return this.runAtFixedRate(task, Tick.of(1L), period);
     }
 
     @Override
