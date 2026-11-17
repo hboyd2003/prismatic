@@ -17,7 +17,7 @@ chasm = "1.1.0"
 
 jetbrainsAnnotations = "26.1.0"
 jspecify = "1.0.1"
-checkerFramework = "4.2.2"
+checkerFramework = "4.4.0"
 
 # Testing
 junit = "6.1.2"
