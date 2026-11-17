@@ -25,7 +25,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
-import org.checkerframework.common.value.qual.IntRange;
+import org.jetbrains.annotations.Range;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -116,7 +116,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
                                     final int chunkX,
                                     final int chunkZ,
                                     final Consumer<ScheduledTask> task,
-                                    @IntRange(from = 1) final long delayTicks) {
+                                    @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) {
         this.checkNotClosed();
 
         final ScheduledTask scheduledTask = Bukkit.getRegionScheduler()
@@ -136,7 +136,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      */
     public ScheduledTask runDelayed(final Location location,
                                     final Consumer<ScheduledTask> task,
-                                    @IntRange(from = 1) final long delayTicks) {
+                                    @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) {
         return this.runDelayed(location.getWorld(),
                 location.getBlockX() >> 4,
                 location.getBlockZ() >> 4,
@@ -178,8 +178,8 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
                                         final int chunkX,
                                         final int chunkZ,
                                         final Consumer<ScheduledTask> task,
-                                        @IntRange(from = 1) final long initialDelayTicks,
-                                        @IntRange(from = 1) final long periodTicks) {
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         this.checkNotClosed();
 
         final ScheduledTask scheduledTask = Bukkit.getRegionScheduler()
@@ -204,7 +204,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
                                         final int chunkX,
                                         final int chunkZ,
                                         final Consumer<ScheduledTask> task,
-                                        @IntRange(from = 1) final long periodTicks) {
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         return this.runAtFixedRate(world,
                 chunkX,
                 chunkZ,
@@ -275,8 +275,8 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      */
     public ScheduledTask runAtFixedRate(final Location location,
                                         final Consumer<ScheduledTask> task,
-                                        @IntRange(from = 1) final long initialDelayTicks,
-                                        @IntRange(from = 1) final long periodTicks) {
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         return this.runAtFixedRate(location.getWorld(),
                 location.getBlockX() >> 4,
                 location.getBlockZ() >> 4,
@@ -296,7 +296,7 @@ public final class RegionPluginScheduler extends AbstractPluginScheduler {
      */
     public ScheduledTask runAtFixedRate(final Location location,
                                         final Consumer<ScheduledTask> task,
-                                        @IntRange(from = 1) final long periodTicks) {
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         return this.runAtFixedRate(location,
                 task,
                 1L,

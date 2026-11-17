@@ -23,7 +23,7 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
-import org.checkerframework.common.value.qual.IntRange;
+import org.jetbrains.annotations.Range;
 
 import java.time.Duration;
 import java.util.function.Consumer;
@@ -67,7 +67,7 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @param delayTicks the time to pass before the task should be executed, in ticks
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
-    public ScheduledTask runDelayed(final Consumer<ScheduledTask> task, @IntRange(from = 1) final long delayTicks) {
+    public ScheduledTask runDelayed(final Consumer<ScheduledTask> task, @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) {
         this.checkNotClosed();
 
         return Bukkit.getGlobalRegionScheduler().runDelayed(this.plugin, task, delayTicks);
@@ -94,8 +94,8 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @return The {@link ScheduledTask} that represents the scheduled task
      */
     public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        @IntRange(from = 1) final long initialDelayTicks,
-                                        @IntRange(from = 1) final long periodTicks) {
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         this.checkNotClosed();
 
         return Bukkit.getGlobalRegionScheduler().runAtFixedRate(this.plugin, task, initialDelayTicks, periodTicks);
@@ -110,7 +110,7 @@ public final class GlobalRegionPluginScheduler extends AbstractPluginScheduler {
      * @return The {@link ScheduledTask} that represents the scheduled task
      */
     public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        @IntRange(from = 1) final long periodTicks) {
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         return this.runAtFixedRate(task, 1L, periodTicks);
     }
 

@@ -23,7 +23,7 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
-import org.checkerframework.common.value.qual.IntRange;
+import org.jetbrains.annotations.Range;
 
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
@@ -63,7 +63,7 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
     public ScheduledTask runDelayed(final Consumer<ScheduledTask> task,
-                                    @IntRange(from = 1) final long delay,
+                                    @Range(from = 1, to = Long.MAX_VALUE) final long delay,
                                     final TimeUnit unit) {
         this.checkNotClosed();
 
@@ -92,8 +92,8 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
     public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        @IntRange(from = 1) final long initialDelay,
-                                        @IntRange(from = 1) final long period,
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long initialDelay,
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long period,
                                         final TimeUnit unit) {
         this.checkNotClosed();
 
@@ -112,7 +112,7 @@ public final class AsyncPluginScheduler extends AbstractPluginScheduler {
      * @return the {@link ScheduledTask} that represents the scheduled task
      */
     public ScheduledTask runAtFixedRate(final Consumer<ScheduledTask> task,
-                                        @IntRange(from = 1) final long period,
+                                        @Range(from = 1, to = Long.MAX_VALUE) final long period,
                                         final TimeUnit unit) {
         return this.runAtFixedRate(task, Duration.of(period, unit.toChronoUnit()));
     }

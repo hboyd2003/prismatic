@@ -23,7 +23,7 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.util.Tick;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
-import org.checkerframework.common.value.qual.IntRange;
+import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -70,7 +70,7 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
     public boolean execute(final Entity entity,
                            final Runnable run,
                            @Nullable final Runnable retired,
-                           @IntRange(from = 1) final long delay) {
+                           @Range(from = 1, to = Long.MAX_VALUE) final long delay) {
         this.checkNotClosed();
 
         return entity.getScheduler().execute(this.plugin, run, retired, delay);
@@ -124,7 +124,7 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
     public @Nullable ScheduledTask runDelayed(final Entity entity,
                                               final Consumer<ScheduledTask> task,
                                               @Nullable final Runnable retired,
-                                              @IntRange(from = 1) final long delayTicks) throws IllegalStateException {
+                                              @Range(from = 1, to = Long.MAX_VALUE) final long delayTicks) throws IllegalStateException {
         this.checkNotClosed();
 
         final ScheduledTask scheduledTask = entity.getScheduler().runDelayed(this.plugin, task, retired, delayTicks);
@@ -185,8 +185,8 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
     public @Nullable ScheduledTask runAtFixedRate(final Entity entity,
                                                   final Consumer<ScheduledTask> task,
                                                   @Nullable final Runnable retired,
-                                                  @IntRange(from = 1) final long initialDelayTicks,
-                                                  @IntRange(from = 1) final long periodTicks) {
+                                                  @Range(from = 1, to = Long.MAX_VALUE) final long initialDelayTicks,
+                                                  @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         this.checkNotClosed();
 
         final ScheduledTask scheduledTask = entity.getScheduler()
@@ -220,7 +220,7 @@ public final class EntityPluginScheduler extends AbstractPluginScheduler {
     public @Nullable ScheduledTask runAtFixedRate(final Entity entity,
                                                   final Consumer<ScheduledTask> task,
                                                   @Nullable final Runnable retired,
-                                                  @IntRange(from = 1) final long periodTicks) {
+                                                  @Range(from = 1, to = Long.MAX_VALUE) final long periodTicks) {
         return this.runAtFixedRate(entity, task, retired, 1L, periodTicks);
     }
 
