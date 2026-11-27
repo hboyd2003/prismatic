@@ -27,4 +27,5 @@ module dev.hboyd.prismatic.lib {
     exports dev.hboyd.prismatic.configurate.serializer;
     exports dev.hboyd.prismatic.text;
     exports dev.hboyd.prismatic.key;
+    exports dev.hboyd.prismatic.permission;
 }
