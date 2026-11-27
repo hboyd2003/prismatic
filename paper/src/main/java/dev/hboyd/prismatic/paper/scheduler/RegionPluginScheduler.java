@@ -147,8 +147,8 @@ public sealed interface RegionPluginScheduler extends PluginScheduler permits Re
                                  @Range(from = 1, to = Long.MAX_VALUE) long periodTicks);
 
     /**
-     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
-     * with the specified period.
+     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating with
+     * the specified period.
      *
      * @param world       the world of the region that owns the task
      * @param chunkX      the chunk X coordinate of the region that owns the task
@@ -183,8 +183,8 @@ public sealed interface RegionPluginScheduler extends PluginScheduler permits Re
                                  Duration period);
 
     /**
-     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
-     * with the specified period.
+     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating with
+     * the specified period.
      *
      * @param world  the world of the region that owns the task
      * @param chunkX the chunk X coordinate of the region that owns the task
@@ -215,8 +215,8 @@ public sealed interface RegionPluginScheduler extends PluginScheduler permits Re
                                  @Range(from = 1, to = Long.MAX_VALUE) long periodTicks);
 
     /**
-     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
-     * with the specified period.
+     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating with
+     * the specified period.
      *
      * @param location    the location at which the region executing should own
      * @param task        the task to execute
@@ -243,8 +243,8 @@ public sealed interface RegionPluginScheduler extends PluginScheduler permits Re
                                  Duration period);
 
     /**
-     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating
-     * with the specified period.
+     * Schedule a task to be executed on the region which owns the location starting on the next tick and repeating with
+     * the specified period.
      *
      * @param location the location at which the region executing should own
      * @param task     the task to execute

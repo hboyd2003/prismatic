@@ -27,8 +27,8 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A builder for virtual components with a click callback which when part of a paginated list component, will
- * re-display the current page when clicked.
+ * A builder for virtual components with a click callback which when part of a paginated list component, will re-display
+ * the current page when clicked.
  *
  * @see PaginatedListComponent
  * @see ClickCallback

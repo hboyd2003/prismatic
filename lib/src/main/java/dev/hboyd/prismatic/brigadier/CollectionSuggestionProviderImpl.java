@@ -132,11 +132,11 @@ final class CollectionSuggestionProviderImpl<C, T> implements CollectionSuggesti
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         final CollectionSuggestionProviderImpl<?, ?> that = (CollectionSuggestionProviderImpl<?, ?>) obj;
-        return Objects.equals(this.collectionProvider, that.collectionProvider) &&
-                Objects.equals(this.nameProvider, that.nameProvider) &&
-                Objects.equals(this.tooltipProvider, that.tooltipProvider) &&
-                Objects.equals(this.filter, that.filter) &&
-                this.addQuotes == that.addQuotes;
+        return Objects.equals(this.collectionProvider, that.collectionProvider)
+                && Objects.equals(this.nameProvider, that.nameProvider)
+                && Objects.equals(this.tooltipProvider, that.tooltipProvider)
+                && Objects.equals(this.filter, that.filter)
+                && this.addQuotes == that.addQuotes;
     }
 
     @Override
@@ -150,12 +150,11 @@ final class CollectionSuggestionProviderImpl<C, T> implements CollectionSuggesti
 
     @Override
     public String toString() {
-        return "CollectionSuggestionProviderImpl[" +
-                "collectionProvider=" + this.collectionProvider + ", " +
-                "nameProvider=" + this.nameProvider + ", " +
-                "tooltipProvider=" + this.tooltipProvider + ", " +
-                "filter=" + this.filter + ", " +
-                "addQuotes=" + this.addQuotes + ']';
+        return "CollectionSuggestionProviderImpl[" + "collectionProvider=" + this.collectionProvider + ", "
+                + "nameProvider=" + this.nameProvider + ", "
+                + "tooltipProvider=" + this.tooltipProvider + ", "
+                + "filter=" + this.filter + ", " + "addQuotes="
+                + this.addQuotes + ']';
     }
 
     @Override

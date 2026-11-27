@@ -86,11 +86,11 @@ final class GroupedComponentStyleImpl implements GroupedComponentStyle {
 
     @Override
     public String toString() {
-        return "GroupedMessageStyle{" + "widthProvider=" + this.widthProvider +
-                ", spacingGlyph=" + this.spacingGlyph +
-                ", titlePrefix=" + this.titlePrefix +
-                ", titleSuffix=" + this.titleSuffix +
-                '}';
+        return "GroupedMessageStyle{" + "widthProvider=" + this.widthProvider
+                + ", spacingGlyph=" + this.spacingGlyph
+                + ", titlePrefix=" + this.titlePrefix
+                + ", titleSuffix=" + this.titleSuffix
+                + '}';
     }
 
     static final class BuilderImpl implements GroupedComponentStyle.Builder {

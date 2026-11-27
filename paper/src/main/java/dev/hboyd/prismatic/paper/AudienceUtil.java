@@ -33,8 +33,8 @@ public final class AudienceUtil {
 
     // TODO: Figure out how to move this to main lib
     /**
-     * Find the given audience's locale falling back to the default Locale
-     * when the audience cannot have a locale or no single locale is applicable to it.
+     * Find the given audience's locale falling back to the default Locale when the audience cannot have a locale or no
+     * single locale is applicable to it.
      *
      * @param audience the audience
      * @return a locale

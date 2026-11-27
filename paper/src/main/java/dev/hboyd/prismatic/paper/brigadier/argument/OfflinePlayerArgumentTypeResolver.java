@@ -41,8 +41,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * An {@link ArgumentResolver} that's capable of resolving
- * a player selector argument value using a {@link CommandSourceStack}.
+ * An {@link ArgumentResolver} that's capable of resolving a player selector argument value using a
+ * {@link CommandSourceStack}.
  */
 public class OfflinePlayerArgumentTypeResolver implements SelectorArgumentResolver<Collection<OfflinePlayer>> {
     private static final SimpleCommandExceptionType UNKNOWN_PLAYER_FOUND_EXCEPTION =

@@ -32,7 +32,7 @@ import java.util.function.Predicate;
 /**
  * Configurate serializer for {@link PotionEffectType}s.
  */
-final public class PotionEffectTypeSerializer extends ScalarSerializer<PotionEffectType> {
+public final class PotionEffectTypeSerializer extends ScalarSerializer<PotionEffectType> {
     public static final PotionEffectTypeSerializer INSTANCE = new PotionEffectTypeSerializer();
 
     private PotionEffectTypeSerializer() {

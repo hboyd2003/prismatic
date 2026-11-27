@@ -101,8 +101,8 @@ public interface IPaginatedListComponentItemFactory {
     }
 
     /**
-     * Create a paginated list component item factory which has no items and will throw an index out of bounds
-     * exception if used.
+     * Create a paginated list component item factory which has no items and will throw an index out of bounds exception
+     * if used.
      *
      * @return the factory
      */

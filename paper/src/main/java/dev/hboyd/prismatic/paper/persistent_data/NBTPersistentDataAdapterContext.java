@@ -23,8 +23,8 @@ import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.bukkit.persistence.PersistentDataContainer;
 
 /**
- * Implementation of {@link PersistentDataAdapterContext} that handles the creation
- * of persistent data containers using NBT formats.
+ * Implementation of {@link PersistentDataAdapterContext} that handles the creation of persistent data containers using
+ * NBT formats.
  */
 public final class NBTPersistentDataAdapterContext implements PersistentDataAdapterContext {
     /**

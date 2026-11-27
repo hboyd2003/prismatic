@@ -38,7 +38,8 @@ import java.util.function.Supplier;
  *
  * <p>Some examples of possible usage:</p>
  * <ul>
- *   <li>CollectionSuggestionProvider.builder().collection(items).nameProvider(Item::name).build().getSuggestions(context, builder)</li>
+ *   <li>CollectionSuggestionProvider.builder().collection(items).nameProvider(Item::name).build()
+ * .getSuggestions(context, builder)</li>
  *   <li>CollectionSuggestionProvider.builder().collection(items).nameProvider(Item::name).build().suggest(builder)</li>
  *   <li>CollectionSuggestionProvider.builder().collectionProvider(registry::values).build().suggest(builder)</li>
  * </ul>

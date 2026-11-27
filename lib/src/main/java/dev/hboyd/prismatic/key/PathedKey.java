@@ -521,8 +521,8 @@ public sealed interface PathedKey extends Key, Iterable<PathedKey> permits Pathe
      * Create a spliterator over the value path. The spliterator is sized and ordered with non-null, immutable, and
      * distinct elements.
      *
-     * <p>The first value returned by the spliterator represents the root value element, the second represents the second
-     * value element and so on. The last key returned is equal to this key's value.</p>
+     * <p>The first value returned by the spliterator represents the root value element, the second represents the
+     * second value element and so on. The last key returned is equal to this key's value.</p>
      *
      * @return a spliterator
      */
