@@ -27,6 +27,7 @@ plugins {
     id("net.kyori.indra.checkstyle")
     id("net.kyori.indra.licenser.spotless")
     id("org.gradlex.extra-java-module-info")
+    id("dev.hboyd.checkstyle")
 }
 
 dependencies {

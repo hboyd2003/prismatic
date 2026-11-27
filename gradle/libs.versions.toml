@@ -4,6 +4,7 @@ indra = "4.2.0-SNAPSHOT"
 checkstyle = "14.3.0"
 gitSimpleSemver = "2.5.0"
 extraJavaModuleInfo = "1.14.2"
+hboydCheckstyleConfig = "1.1.0"
 
 # Libraries
 adventureAPI = "5.2.0"
@@ -63,6 +64,7 @@ adventureTextSerializerPlain = { group = "net.kyori",  name = "adventure-text-se
 indra = { module = "net.kyori:indra-common", version.ref = "indra" }
 indraLicenserSpotless = { module = "net.kyori:indra-licenser-spotless", version.ref = "indra" }
 extraJavaModuleInfo = { module = "org.gradlex:extra-java-module-info", version.ref = "extraJavaModuleInfo" }
+hboydCheckstyleConfig = { group = "dev.hboyd", name = "checkstyle-config-gradle-plugin", version.ref = "hboydCheckstyleConfig" }
 
 [bundles]
 adventureAPI = [

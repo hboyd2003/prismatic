@@ -8,6 +8,7 @@ dependencies {
     compileOnly(files(libs::class.java.protectionDomain.codeSource.location))
     implementation(libs.bundles.indra)
     implementation(libs.extraJavaModuleInfo)
+    implementation(libs.hboydCheckstyleConfig)
 }
 
 java {

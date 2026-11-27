@@ -5,9 +5,11 @@
     <scanScope>JavaOnlyWithTests</scanScope>
     <suppressErrors>true</suppressErrors>
     <copyLibs>true</copyLibs>
+    <scanBeforeCheckin>true</scanBeforeCheckin>
+    <importSettingsFromGradle>true</importSettingsFromGradle>
     <option name="thirdPartyClasspath" />
     <option name="activeLocationIds">
-      <option value="f54f99d9-5227-4cf8-a35d-3a1564efafee" />
+      <option value="e6891ec4-f425-4178-8874-fe32c00e3d0d" />
     </option>
     <option name="locations">
       <list>
@@ -18,6 +20,14 @@
           <option name="properties">
             <map>
               <entry key="configDirectory" value=".checkstyle" />
+            </map>
+          </option>
+        </ConfigurationLocation>
+        <ConfigurationLocation id="e6891ec4-f425-4178-8874-fe32c00e3d0d" type="HTTP_URL" scope="All" description="Hboyd Checkstyle">
+          https://github.com/hboyd2003/checkstyle-config/releases/download/v1.0.0/checkstyle.xml
+          <option name="properties">
+            <map>
+              <entry key="configDirectory" value=".checkstyle/suppressions.xml" />
             </map>
           </option>
         </ConfigurationLocation>
