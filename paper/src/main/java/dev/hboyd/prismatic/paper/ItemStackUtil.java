@@ -18,6 +18,7 @@
 
 package dev.hboyd.prismatic.paper;
 
+import dev.hboyd.prismatic.text.ComponentUtil;
 import net.kyori.adventure.nbt.BinaryTagIO;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.text.renderer.TranslatableComponentRenderer;
@@ -30,6 +31,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Utilities for {@link ItemStack}s.
@@ -69,7 +71,7 @@ public final class ItemStackUtil {
             if (itemMeta.hasLore()) {
                 //noinspection DataFlowIssue
                 itemMeta.lore(itemMeta.lore().stream()
-                        .map(component -> renderer.render(component, locale))
+                        .flatMap(component -> ComponentUtil.split(renderer.render(component, locale), Pattern.compile("\n")).stream())
                         .toList());
             }
         });
